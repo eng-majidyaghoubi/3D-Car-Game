@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>رانندگی شهری سه‌بعدی</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;font-family:Tahoma,Arial,sans-serif;color:#fff;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#87c8ef}
+.hud{position:fixed;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}
+.pill{background:#071321cc;border:1px solid #ffffff35;border-radius:14px;padding:9px 13px;font-size:14px;box-shadow:0 4px 16px #0003}
+#overlay{position:fixed;inset:0;background:#06111dcc;display:flex;align-items:center;justify-content:center;padding:22px}
+.panel{max-width:380px;width:100%;background:#142438;border:1px solid #ffffff30;border-radius:22px;padding:24px;text-align:center;box-shadow:0 15px 50px #0008}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff55;background:#0b1b2c;color:white;font-size:15px;margin:8px 0 12px}
+.choice-label{display:block;text-align:right;font-size:14px;color:#dbeafe;margin-top:8px}
+
+h1{font-size:25px;margin:0 0 10px}p{line-height:1.8;color:#d5e2ef;font-size:14px}
+button{border:0;border-radius:15px;padding:13px 20px;font-size:17px;font-weight:bold;background:#22c55e;color:#05210f}
+.controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+.pad{display:flex;gap:12px}
+.ctrl{pointer-events:auto;width:68px;height:62px;border-radius:18px;background:#071321bb;border:1px solid #ffffff55;color:white;font-size:25px;touch-action:none}
+.ctrl:active{background:#2563eb}
+#hint{position:fixed;bottom:92px;left:0;right:0;text-align:center;color:#fff9;font-size:12px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="pill">امتیاز: <b id="score">۰</b></div>
+ <div class="pill">سرعت: <b id="speed">۰</b> km/h</div>
+</div>
+<div id="hint">برای حرکت از کلیدهای پایین یا کلیدهای جهت‌دار استفاده کن</div>
+<div class="controls">
+ <div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
+ <div class="pad"><button class="ctrl" id="brake">▼</button><button class="ctrl" id="gas">▲</button></div>
+</div>
+<div id="overlay">
+ <div class="panel">
+  <h1 id="headline">رانندگی شهری</h1>
+  <p id="message">محیط دلخواهت را انتخاب کن، سپس رانندگی را شروع کن.</p>
+  <label for="environment">انتخاب محیط بازی</label>
+  <select id="environment"><option value="city">🏙️ شهر</option><option value="mountain">⛰️ جاده کوهستانی</option><option value="track">🏁 پیست مسابقه</option></select>
+  <label class="choice-label" for="carType">انتخاب نوع ماشین</label>
+  <select id="carType"><option value="sport">🏎️ اسپرت</option><option value="sedan">🚘 سواری</option><option value="suv">🚙 شاسی‌بلند</option><option value="classic">🚗 کلاسیک</option><option value="taxi">🚕 تاکسی</option></select>
+  <label class="choice-label" for="carColor">انتخاب رنگ ماشین</label>
+  <select id="carColor">
+   <option value="#e63946">🔴 قرمز</option><option value="#ffffff">⚪ سفید</option><option value="#111827">⚫ مشکی</option><option value="#2563eb">🔵 آبی</option><option value="#16a34a">🟢 سبز</option><option value="#facc15">🟡 زرد</option><option value="#a855f7">🟣 بنفش</option><option value="#f97316">🟠 نارنجی</option><option value="#9ca3af">🩶 نقره‌ای</option>
+  </select>
+  <button id="start">شروع بازی</button>
+ </div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),speedEl=document.getElementById('speed');
+const overlay=document.getElementById('overlay'),headline=document.getElementById('headline'),message=document.getElementById('message'),startBtn=document.getElementById('start');
+let W=0,H=0,dpr=1,last=0,playing=false,score=0,speed=0,player=0,roadOffset=0,spawn=0,traffic=[],keys={},environment='city',carType='sport',carColor='#e63946';
+const carStyles={sport:{color:'#e63946',w:1,h:1},sedan:{color:'#2878c7',w:1.04,h:1.02},suv:{color:'#e5a323',w:1.18,h:1.12},classic:{color:'#16a085',w:1.08,h:1.04},taxi:{color:'#f4d03f',w:1.08,h:1.02}};
+const fa=n=>Math.floor(n).toLocaleString('fa-IR');
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+function roadEdges(t){let y=H*.34+t*H*.72;let half= W*(.035+t*.43);let cx=W/2;return {y,l:cx-half,r:cx+half,cx,half}}
+function drawCar(x,y,w,h,color,playerCar=false){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,h*.48,w*.65,h*.17,0,0,Math.PI*2);ctx.fill();
+ poly([[-w*.48,h*.28],[-w*.42,-h*.15],[-w*.27,-h*.48],[w*.27,-h*.48],[w*.42,-h*.15],[w*.48,h*.28]],color);
+ poly([[-w*.29,-h*.16],[-w*.2,-h*.39],[w*.2,-h*.39],[w*.29,-h*.16]],'#9bd9ef');
+ poly([[-w*.31,h*.02],[-w*.29,-h*.1],[w*.29,-h*.1],[w*.31,h*.02]],'#172c40');
+ ctx.fillStyle='#fff4c2';ctx.fillRect(-w*.39,h*.12,w*.13,h*.07);ctx.fillRect(w*.26,h*.12,w*.13,h*.07);
+ ctx.fillStyle='#ef4444';ctx.fillRect(-w*.39,h*.28,w*.13,h*.07);ctx.fillRect(w*.26,h*.28,w*.13,h*.07);
+ ctx.fillStyle='#101820';ctx.fillRect(-w*.53,-h*.05,w*.12,h*.25);ctx.fillRect(w*.41,-h*.05,w*.12,h*.25);
+ if(playerCar){ctx.fillStyle='#ffffff55';ctx.fillRect(-w*.04,-h*.35,w*.08,h*.68)}
+ ctx.restore();
+}
+function drawCity(){
+ let horizon=H*.34;
+ let sky=ctx.createLinearGradient(0,0,0,horizon);
+ if(environment==='mountain'){sky.addColorStop(0,'#4e9bd0');sky.addColorStop(1,'#e5f2fb')}else if(environment==='track'){sky.addColorStop(0,'#263b68');sky.addColorStop(1,'#a8c8e8')}else{sky.addColorStop(0,'#62b6ed');sky.addColorStop(1,'#d7efff')}ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
+ if(environment==='mountain'){poly([[0,horizon],[W*.12,H*.08],[W*.27,horizon],[W*.48,H*.04],[W*.72,horizon],[W*.88,H*.12],[W,horizon]],'#718b78');poly([[0,horizon],[W*.2,H*.19],[W*.36,horizon],[W*.62,H*.13],[W*.82,horizon],[W,horizon*.7]],'#91a89a')}
+ if(environment==='track'){ctx.fillStyle='#52616d';ctx.fillRect(0,horizon,W,H-horizon);}
+ // distant skyline / scenery
+ if(environment==='city'){for(let i=0;i<18;i++){let bw=W/14, x=i*W/13-W*.04, bh=H*(.07+((i*37)%9)/100);ctx.fillStyle=['#7b91a2','#93a8b7','#6f879b'][i%3];ctx.fillRect(x,horizon-bh,bw,bh);ctx.fillStyle='#e7d8a7';for(let yy=horizon-bh+8;yy<horizon-5;yy+=14)for(let xx=x+7;xx<x+bw-4;xx+=13)ctx.fillRect(xx,yy,5,6)}}
+ // ground
+ ctx.fillStyle=environment==='mountain'?'#477b48':environment==='track'?'#58616a':'#4b9b58';ctx.fillRect(0,horizon,W,H-horizon);
+ // sidewalks and road perspective
+ let top=roadEdges(0),bottom=roadEdges(1);
+ poly([[top.l-8,horizon],[top.r+8,horizon],[bottom.r+24,H],[bottom.l-24,H]],'#555b63');
+ poly([[top.l,horizon],[top.r,horizon],[bottom.r,H],[bottom.l,H]],'#343b44');
+ // sidewalks
+ poly([[top.l-8,horizon],[top.l,horizon],[bottom.l,H],[bottom.l-24,H]],'#b8b8b1');
+ poly([[top.r,horizon],[top.r+8,horizon],[bottom.r+24,H],[bottom.r,H]],'#b8b8b1');
+ // lane dashes
+ for(let i=0;i<14;i++){let t=((i/14+roadOffset)%1);let a=roadEdges(t),b=roadEdges(Math.min(1,t+.035));let dashW=2+t*5;for(let lane of [-1/3,1/3]){let x=a.cx+a.half*lane;let x2=b.cx+b.half*lane;poly([[x-dashW/2,a.y],[x+dashW/2,a.y],[x2+dashW/2,b.y],[x2-dashW/2,b.y]],'#f7f4df')}}
+ // roadside scenery
+ for(let i=0;i<12;i++){let t=((i/12+roadOffset*.72)%1),a=roadEdges(t);let scale=.18+t*.95;for(let side of [-1,1]){let x=a.cx+side*(a.half+W*.035*scale), y=a.y;if(environment==='city'){ctx.fillStyle='#6b4931';ctx.fillRect(x-3*scale,y-30*scale,6*scale,30*scale);ctx.fillStyle='#247c43';ctx.beginPath();ctx.arc(x,y-38*scale,17*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3d9b51';ctx.beginPath();ctx.arc(x-7*scale,y-43*scale,10*scale,0,Math.PI*2);ctx.fill()}else if(environment==='mountain'){ctx.fillStyle='#66815a';ctx.beginPath();ctx.arc(x,y-10*scale,24*scale,Math.PI,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#f8fafc';ctx.fillRect(x-3*scale,y-16*scale,6*scale,16*scale);ctx.fillStyle='#e63946';ctx.fillRect(x-8*scale,y-20*scale,16*scale,5*scale)}}}
+}
+function draw(){
+ drawCity();
+ // traffic cars in perspective
+ traffic.forEach(c=>{let a=roadEdges(c.z),x=a.cx+c.lane*a.half*.62;let s=.22+c.z*.95;drawCar(x,a.y,30*s,54*s,c.color)});
+ let a=roadEdges(.91),px=a.cx+player*a.half*.67,style=carStyles[carType];drawCar(px,H*.84,Math.max(42,W*.105)*style.w,Math.max(76,H*.16)*style.h,carColor,true);
+}
+function endGame(){playing=false;overlay.style.display='flex';headline.textContent='تصادف کردی!';message.textContent='امتیاز تو: '+fa(score)+' — دوباره تلاش کن و رکوردت را بهتر کن.';startBtn.textContent='بازی دوباره'}
+function loop(ts){if(!playing)return;let dt=Math.min((ts-last)/1000,.04);last=ts;
+ let target=keys.gas?1:keys.brake?0.28:.68;speed+=(target-speed)*dt*1.6;
+ if(keys.left)player-=dt*1.25;if(keys.right)player+=dt*1.25;player=Math.max(-.83,Math.min(.83,player));
+ roadOffset=(roadOffset+dt*(.18+speed*.45))%1;spawn+=dt;
+ if(spawn>Math.max(.65,1.45-speed*.5)){spawn=0;traffic.push({z:0,lane:[-.66,0,.66][Math.floor(Math.random()*3)],color:['#f4a261','#457b9d','#f1f5f9','#9b5de5'][Math.floor(Math.random()*4)]})}
+ traffic.forEach(c=>c.z+=dt*(.22+speed*.55));traffic=traffic.filter(c=>c.z<1.08);
+ for(let c of traffic){if(c.z>.78&&c.z<.99&&Math.abs(c.lane-player)<.38){endGame();return}}
+ score+=dt*(10+speed*15);scoreEl.textContent=fa(score);speedEl.textContent=fa(Math.round(speed*160));
+ draw();requestAnimationFrame(loop)}
+function start(){environment=document.getElementById('environment').value;carType=document.getElementById('carType').value;carColor=document.getElementById('carColor').value;score=0;speed=0;player=0;roadOffset=0;spawn=0;traffic=[];scoreEl.textContent='۰';speedEl.textContent='۰';overlay.style.display='none';playing=true;last=performance.now();requestAnimationFrame(loop)}
+startBtn.addEventListener('click',start);
+function bind(id,key){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+bind('left','left');bind('right','right');bind('gas','gas');bind('brake','brake');
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key==='s')keys.brake=false});
+draw();
+})();
+</script>
+</body></html>
