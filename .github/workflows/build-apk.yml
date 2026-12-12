@@ -22,8 +22,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
+      
 
       - name: Setup Node
         uses: actions/setup-node@v4
