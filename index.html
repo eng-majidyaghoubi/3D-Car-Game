@@ -58,7 +58,7 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
    <button onclick="setLevel(4)">۴</button><button onclick="setLevel(5)">۵</button><button onclick="setLevel(6)">۶</button>
   </div>
  </div>
- <div class="pedals"><button id="brake">ترمز</button><button id="gas">گاز</button></div>
+ <div class="pedals"><button id="brake">ترمز</button></div>
 </div>
 
 <div id="menu">
@@ -90,7 +90,8 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 let scene,camera,renderer,car,world,clock;
-let speed=0,rpm=850,level=1,gas=false,brake=false,steer=0,targetSteer=0,running=false;
+let trafficVehicles=[];
+let speed=0,rpm=850,level=1,brake=false,steer=0,targetSteer=0,running=false;
 let color=0xd92332,carType='sedan',environment='city';
 const $=id=>document.getElementById(id);
 const mats={};
@@ -131,6 +132,56 @@ function buildWorld(){
  }
  if(environment==='coast'){box(world,180,.12,600,mat(0x238bb7),115,-.12,0)}
  addRoadSigns();
+ buildTraffic();
+}
+function buildTraffic(){
+ trafficVehicles=[];
+ const types=['car','truck','bike','motorcycle'];
+ const paintColors=[0x2874c8,0xe0b52c,0xeeeeee,0x2d9b61,0xb83a32,0x555b65];
+ // وسایل نقلیه در خطوط روبه‌روی خودرو و در فواصل مختلف جاده
+ for(let i=0;i<12;i++){
+  const type=types[i%types.length],g=new THREE.Group();
+  const paint=mat(paintColors[i%paintColors.length],.42,.25);
+  const rubber=mat(0x111315),glass=mat(0x25485b,.22,.15);
+  if(type==='truck'){
+   box(g,1.9,.85,3.0,paint,0,.85,0);
+   box(g,1.85,1.35,1.15,mat(0xd0d2d3),0,1.85,-.75);
+   box(g,1.45,.65,.05,glass,0,2.0,-1.34);
+   for(const s of [-1,1])for(const z of [-1.05,1.05]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,14),rubber);
+    w.rotation.z=Math.PI/2;w.position.set(s*1,.38,z);g.add(w);
+   }
+  }else if(type==='bike'){
+   // دوچرخه با دو چرخ باریک، فریم و فرمان
+   for(const z of [-.72,.72]){
+    const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,18),rubber);
+    w.rotation.y=Math.PI/2;w.position.set(0,.42,z);g.add(w);
+   }
+   const frame=mat(0xd52e35,.4,.35);
+   const a= new THREE.Vector3(0,.42,-.72),b=new THREE.Vector3(0,.95,0),c=new THREE.Vector3(0,.42,.72);
+   function rod(p1,p2,r,m){const d=new THREE.Vector3().subVectors(p2,p1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(p1).add(p2).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o)}
+   rod(a,b,.045,frame);rod(b,c,.045,frame);rod(a,c,.04,frame);
+   rod(b,new THREE.Vector3(0,1.35,-.12),.045,rubber);
+   rod(new THREE.Vector3(0,1.35,-.12),new THREE.Vector3(0,1.35,.18),.04,rubber);
+   const rider=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x273b58));rider.position.set(0,1.55,0);g.add(rider);
+  }else if(type==='motorcycle'){
+   for(const z of [-.62,.62]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,16),rubber);w.rotation.z=Math.PI/2;w.position.set(0,.32,z);g.add(w);
+   }
+   box(g,.38,.55,.95,paint,0,.82,0);
+   box(g,.5,.18,.38,mat(0x22262b),0,1.2,-.18);
+   const rider=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat(0x273b58));rider.position.set(0,1.52,-.1);g.add(rider);
+  }else{
+   box(g,1.65,.55,2.8,paint,0,.72,0);
+   box(g,1.38,.68,1.35,glass,0,1.28,-.12);
+   for(const s of [-1,1])for(const z of [-.95,.95]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(s*.83,.35,z);g.add(w);
+   }
+  }
+  g.position.set((i%3-1)*3.1,.02,-28-i*24);
+  g.userData.kind=type;
+  world.add(g);trafficVehicles.push(g);
+ }
 }
 function addRoadSigns(){
  const signMat=mat(0xf2f2ed),red=mat(0xc62828),blue=mat(0x1265a8),dark=mat(0x20252b);
@@ -215,22 +266,37 @@ function startGame(){
  carType=$('carType').value;color=new THREE.Color($('color').value).getHex();
  if(!renderer)init();else{scene.background=new THREE.Color(environment==='desert'?0xe8c58d:0x87bce0);scene.remove(world);scene.remove(car);buildWorld();buildCar()}
  $('menu').style.display='none';$('dashboard').style.display='flex';$('controls').style.display='flex';
- speed=0;rpm=850;running=true;clock.getDelta();
+ speed=0;rpm=850;level=1;setLevel(1);trafficVehicles.forEach((v,i)=>{v.position.z=-28-i*24;v.position.x=(i%3-1)*3.1});running=true;clock.getDelta();
 }
-function setLevel(n){level=n;document.querySelectorAll('#numbers button').forEach((b,i)=>b.classList.toggle('active',i===n-1))}
+function setLevel(n){
+ level=n;
+ document.querySelectorAll('#numbers button').forEach((b,i)=>b.classList.toggle('active',i===n-1));
+ // انتخاب سطح دور موتور، شتاب را فعال می‌کند؛ برای کاهش سرعت ترمز را نگه دارید.
+}
 function animate(){
  requestAnimationFrame(animate);if(!renderer)return;
  const dt=Math.min(clock.getDelta(),.04);
  if(running){
-  if(gas)speed=Math.min(220,speed+(7+level*4.2)*dt);else speed=Math.max(0,speed-dt*3.8);
-  if(brake)speed=Math.max(0,speed-dt*38);
+  // دور موتور انتخاب‌شده نقش گاز را دارد و خودرو پیوسته شتاب می‌گیرد.
+  speed=Math.min(220,speed+(2.5+level*2.7)*dt);
+  if(brake)speed=Math.max(0,speed-dt*42);
+  else speed=Math.max(0,speed-dt*.35);
   steer+=(targetSteer-steer)*Math.min(1,dt*7);
   const lateralRate=(0.75+speed*0.026);
   car.position.x+=steer*lateralRate*dt;
   car.position.x=THREE.MathUtils.clamp(car.position.x,-5.1,5.1);
   car.rotation.y=-steer*.22;
-  world.position.z+=speed*dt*.23;if(world.position.z>36)world.position.z-=36;
-  rpm=Math.round(850+speed*29+(gas?level*130:0));
+  const roadMotion=speed*dt*.23;
+  world.position.z+=roadMotion;if(world.position.z>36)world.position.z-=36;
+  for(const v of trafficVehicles){
+   v.position.z+=roadMotion;
+   if(v.position.z>13){
+    v.position.z=-235-Math.random()*35;
+    const lane=(Math.floor(Math.random()*3)-1)*3.1;
+    v.position.x=lane;
+   }
+  }
+  rpm=Math.round(Math.min(7500,850+level*720+speed*18));
   $('speed').textContent=Math.round(speed);$('rpm').textContent=Math.min(7500,rpm);
   $('gear').textContent=speed<1?'N':speed<30?'1':speed<65?'2':speed<110?'3':'4';
  }
@@ -238,14 +304,14 @@ function animate(){
  renderer.render(scene,camera);
 }
 function hold(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
-hold('gas',()=>gas=true,()=>gas=false);hold('brake',()=>brake=true,()=>brake=false);
+hold('brake',()=>brake=true,()=>brake=false);
 let wheel=$('steering'),pointer=null;
 wheel.addEventListener('pointerdown',e=>{pointer=e.pointerId;wheel.setPointerCapture(e.pointerId)});
 wheel.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const r=wheel.getBoundingClientRect();const dx=e.clientX-r.left-r.width/2;targetSteer=THREE.MathUtils.clamp(dx/(r.width*.38),-1,1);wheel.style.transform=`rotate(${targetSteer*110}deg)`});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wheel.addEventListener(ev,()=>{pointer=null;targetSteer=0;wheel.style.transform='rotate(0deg)'}));
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowUp')gas=true;if(e.key==='ArrowDown')brake=true;if(e.key==='ArrowLeft')targetSteer=1;if(e.key==='ArrowRight')targetSteer=-1});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowUp')gas=false;if(e.key==='ArrowDown')brake=false;if(e.key==='ArrowLeft'||e.key==='ArrowRight')targetSteer=0});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowDown')brake=true;if(e.key==='ArrowLeft')targetSteer=1;if(e.key==='ArrowRight')targetSteer=-1});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowDown')brake=false;if(e.key==='ArrowLeft'||e.key==='ArrowRight')targetSteer=0});
 window.goToCarSelection=goToCarSelection;window.backToEnvironment=backToEnvironment;window.startGame=startGame;window.setLevel=setLevel;
 </script>
 </body>
