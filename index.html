@@ -78,8 +78,7 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
    <select id="carType"><option value="sedan">سدان</option><option value="suv">شاسی‌بلند</option><option value="sport">اسپرت</option></select>
    <label for="color">رنگ ماشین</label>
    <input id="color" type="color" value="#d92332">
-   <button class="primary" id="engineStartBtn" onclick="prepareStart()" style="background:#159c62;font-size:17px;font-weight:bold">استارت موتور</button>
-   <button class="primary" id="driveStartBtn" onclick="startGame()" style="display:none;background:#159c62">شروع رانندگی</button>
+   <button class="primary" id="startGameBtn" onclick="startGame()" style="background:#159c62;font-size:18px;font-weight:bold">شروع بازی</button>
    <button class="secondary" onclick="backToEnvironment()">بازگشت به انتخاب محیط</button>
   </section>
   <div id="hint">پس از شروع، با فرمان مسیر را کنترل کنید؛ گاز و ترمز در پایین صفحه قرار دارند.</div>
@@ -210,13 +209,7 @@ function goToCarSelection(){
 }
 function backToEnvironment(){
  $('stage2').style.display='none';$('stage1').style.display='block';
- $('engineStartBtn').style.display='block';$('driveStartBtn').style.display='none';
  $('hint').textContent='ابتدا محیط رانندگی را انتخاب کنید.';
-}
-function prepareStart(){
- carType=$('carType').value;color=new THREE.Color($('color').value).getHex();
- $('engineStartBtn').style.display='none';$('driveStartBtn').style.display='block';
- $('hint').textContent='موتور آماده است؛ برای ورود به جاده دکمه سبز شروع رانندگی را بزنید.';
 }
 function startGame(){
  carType=$('carType').value;color=new THREE.Color($('color').value).getHex();
