@@ -268,10 +268,38 @@ function startGame(){
  $('menu').style.display='none';$('dashboard').style.display='flex';$('controls').style.display='flex';
  speed=0;rpm=850;level=1;setLevel(1);trafficVehicles.forEach((v,i)=>{v.position.z=-28-i*24;v.position.x=(i%3-1)*3.1});running=true;clock.getDelta();
 }
+$('toast').style.display = 'none';
+$('startGameBtn').textContent = 'شروع بازی';
 function setLevel(n){
  level=n;
  document.querySelectorAll('#numbers button').forEach((b,i)=>b.classList.toggle('active',i===n-1));
  // انتخاب سطح دور موتور، شتاب را فعال می‌کند؛ برای کاهش سرعت ترمز را نگه دارید.
+ function crashGame() {
+  if (!running) return;
+
+  running = false;
+  speed = 0;
+  rpm = 850;
+  brake = false;
+  steer = 0;
+  targetSteer = 0;
+
+  $('speed').textContent = '0';
+  $('rpm').textContent = '850';
+  $('gear').textContent = 'N';
+
+  $('menu').style.display = 'flex';
+  $('stage1').style.display = 'none';
+  $('stage2').style.display = 'block';
+
+  $('hint').textContent =
+    'تصادف کردید! برای شروع دوباره دکمه زیر را بزنید.';
+
+  $('startGameBtn').textContent = 'شروع دوباره';
+
+  $('toast').textContent = 'تصادف! بازی متوقف شد.';
+  $('toast').style.display = 'block';
+ }
 }
 function animate(){
  requestAnimationFrame(animate);if(!renderer)return;
@@ -288,21 +316,31 @@ function animate(){
   car.rotation.y=-steer*.22;
   const roadMotion=speed*dt*.23;
   world.position.z+=roadMotion;if(world.position.z>36)world.position.z-=36;
-  for(const v of trafficVehicles){
-   v.position.z+=roadMotion;
-   if(v.position.z>13){
-    v.position.z=-235-Math.random()*35;
-    const lane=(Math.floor(Math.random()*3)-1)*3.1;
-    v.position.x=lane;
-   }
+ for (const v of trafficVehicles) {
+
+  v.position.z += roadMotion;
+
+  const limit =
+    v.userData.kind === 'bike' ? 1.1 :
+    v.userData.kind === 'motorcycle' ? 1.3 : 1.75;
+
+  if (
+    Math.abs(v.position.z) < 2.8 &&
+    Math.abs(v.position.x - car.position.x) < limit
+  ) {
+    crashGame();
+    break;
   }
-  rpm=Math.round(Math.min(7500,850+level*720+speed*18));
-  $('speed').textContent=Math.round(speed);$('rpm').textContent=Math.min(7500,rpm);
-  $('gear').textContent=speed<1?'N':speed<30?'1':speed<65?'2':speed<110?'3':'4';
- }
- camera.position.lerp(new THREE.Vector3(car.position.x*.35,4.8,9.5),.08);camera.lookAt(car.position.x*.25,1.05,-4);
- renderer.render(scene,camera);
+
+  if (v.position.z > 13) {
+    v.position.z = -235 - Math.random() * 35;
+
+    const lane = (Math.floor(Math.random() * 3) - 1) * 3.1;
+    v.position.x = lane;
+  }
 }
+
+if (!running) return;
 function hold(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
 hold('brake',()=>brake=true,()=>brake=false);
 let wheel=$('steering'),pointer=null;
