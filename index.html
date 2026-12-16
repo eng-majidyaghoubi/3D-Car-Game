@@ -4,16 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>رانندگی سه‌بعدی | نسخه جدید</title>
+<title>رانندگی سه‌بعدی | نسخه اصلاح‌شده</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87bce0;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:manipulation}
-#game{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 .panel{background:rgba(12,24,41,.88);border:1px solid #ffffff38;border-radius:14px;padding:9px;backdrop-filter:blur(5px)}
 #dashboard{position:fixed;top:8px;left:8px;right:8px;display:none;justify-content:space-between;gap:6px;z-index:2;pointer-events:none}
-.stat{text-align:center;font-size:11px;min-width:76px}
-.stat b{display:block;font-size:19px;color:#44d9ff;margin-top:3px}
+.stat{text-align:center;font-size:11px;min-width:76px}.stat b{display:block;font-size:19px;color:#44d9ff;margin-top:3px}
 #controls{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:8px;right:8px;display:none;justify-content:space-between;align-items:end;gap:6px;z-index:3}
 #steering{width:104px;height:104px;flex:0 0 104px;border:9px solid #eee;border-radius:50%;background:#14263a;touch-action:none;position:relative}
 #steering:before{content:"";position:absolute;top:40px;left:0;width:100%;height:8px;background:#eee}
@@ -22,9 +20,8 @@ canvas{display:block;width:100%;height:100%}
 #numbers button{padding:9px 4px;min-height:43px}
 button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
 #numbers button.active{background:#159c62}
-.pedals{display:flex;gap:5px}
-.pedals button{height:78px;width:51px;font-weight:bold}
-#gas{background:#087f49}#brake{background:#a52c35}
+.pedals{display:flex;gap:5px}.pedals button{height:78px;width:51px;font-weight:bold}
+#brake{background:#a52c35}
 #menu{position:fixed;inset:0;background:rgba(5,13,25,.58);display:flex;align-items:center;justify-content:center;z-index:10;padding:18px}
 #menuBox{background:#17283df2;padding:19px;border:1px solid #ffffff35;border-radius:18px;width:92%;max-width:390px;max-height:90vh;overflow:auto;box-shadow:0 15px 50px #0007}
 #menuBox h2{text-align:center;color:#44d9ff;margin:3px 0 14px}
@@ -34,8 +31,7 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
 #menuBox input[type=color]{width:100%;height:44px;border:0;background:transparent}
 #menuBox button.primary{width:100%;margin-top:12px;background:#087f9e;padding:15px;font-size:16px;font-weight:bold;box-shadow:0 4px 0 #064d62}
 #menuBox button.secondary{width:100%;margin-top:8px;background:#354b64}
-#stage2{display:none}
-#hint{font-size:11px;color:#c7d7e8;text-align:center;line-height:1.7}
+#stage2{display:none}#hint{font-size:11px;color:#c7d7e8;text-align:center;line-height:1.7}
 #wallet{position:fixed;top:8px;right:8px;z-index:5;background:#102238eF;padding:8px 12px;border-radius:10px;font-size:12px;display:none;border:1px solid #ffffff44}
 #shopBtn{position:fixed;top:58px;right:8px;z-index:5;display:none;background:#8a5bd6;font-weight:bold}
 #shopModal{position:fixed;inset:0;z-index:20;background:#020812dd;display:none;align-items:center;justify-content:center;padding:12px}
@@ -43,27 +39,23 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
 #shopBox h2{text-align:center;color:#44d9ff;margin:4px 0 10px}
 .shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .shopItem{background:#263c55;border:1px solid #ffffff30;border-radius:10px;padding:9px;font-size:12px;line-height:1.6}
-.shopItem button{width:100%;margin-top:6px;background:#087f9e;padding:8px;font-size:12px}
-.shopItem button:disabled{opacity:.55}
+.shopItem button{width:100%;margin-top:6px;background:#087f9e;padding:8px;font-size:12px}.shopItem button:disabled{opacity:.55}
 .shopSection{margin:12px 0 6px;color:#ffd36a;font-weight:bold;font-size:13px}
 #shopClose{width:100%;margin-top:12px;background:#8b3540}
-#toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:8;background:#102238eF;padding:9px 14px;border-radius:10px;font-size:12px;display:none}
+#toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:8;background:#102238eF;padding:9px 14px;border-radius:10px;font-size:12px;display:none;max-width:90vw;text-align:center}
 @media(max-width:390px){#steering{width:88px;height:88px;flex-basis:88px}#steering:before{top:32px}#steering:after{left:32px}#numbers{width:116px}#numbers button{min-height:38px;padding:6px 3px}.pedals button{width:45px;height:70px}.stat{min-width:65px}.stat b{font-size:16px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-
 <div id="dashboard">
  <div class="panel stat">سرعت<b><span id="speed">0</span> km/h</b></div>
  <div class="panel stat">دور موتور<b id="rpm">850</b></div>
  <div class="panel stat">دنده<b id="gear">N</b></div>
 </div>
-
 <div id="controls">
  <div id="steering" aria-label="فرمان"></div>
- <div class="panel">
-  <div style="font-size:11px;text-align:center;margin-bottom:5px">انتخاب دور موتور</div>
+ <div class="panel"><div style="font-size:11px;text-align:center;margin-bottom:5px">انتخاب دور موتور</div>
   <div id="numbers">
    <button onclick="setLevel(1)">۱</button><button onclick="setLevel(2)">۲</button><button onclick="setLevel(3)">۳</button>
    <button onclick="setLevel(4)">۴</button><button onclick="setLevel(5)">۵</button><button onclick="setLevel(6)">۶</button>
@@ -71,32 +63,24 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
  </div>
  <div class="pedals"><button id="brake">ترمز</button></div>
 </div>
-
-<div id="menu">
- <div id="menuBox">
-  <h2>رانندگی سه‌بعدی</h2>
-  <section id="stage1">
-   <p>ابتدا محیط رانندگی را انتخاب کنید.</p>
-   <label for="environment">محیط بازی</label>
-   <select id="environment">
-    <option value="city">شهر</option><option value="forest">جنگل</option><option value="coast">ساحل</option><option value="desert">کویر</option>
-   </select>
-   <button class="primary" onclick="goToCarSelection()">ادامه و انتخاب خودرو</button>
-  </section>
-  <section id="stage2">
-   <p>خودرو و رنگ دلخواهتان را انتخاب کنید؛ سپس رانندگی را آغاز کنید.</p>
-   <label for="carType">نوع ماشین</label>
-   <select id="carType"><option value="sedan">سدان</option><option value="suv">شاسی‌بلند</option><option value="sport">اسپرت</option></select>
-   <label for="color">رنگ ماشین</label>
-   <input id="color" type="color" value="#d92332">
-   <button class="primary" id="startGameBtn" onclick="startGame()" style="background:#159c62;font-size:18px;font-weight:bold">شروع بازی</button>
-   <button class="secondary" onclick="openShop()">فروشگاه و درآمدزایی</button><button class="secondary" onclick="backToEnvironment()">بازگشت به انتخاب محیط</button>
-  </section>
-  <div id="hint">پس از شروع، با فرمان مسیر را کنترل کنید؛ اعداد ۱ تا ۶ دور موتور و ترمز در پایین صفحه هستند.</div>
- </div>
-</div>
-<div id="toast"></div>
-<div id="wallet">🪙 <b id="coinBalance">۱٬۰۰۰</b> سکه</div>
+<div id="menu"><div id="menuBox">
+ <h2>رانندگی سه‌بعدی</h2>
+ <section id="stage1"><p>ابتدا محیط رانندگی را انتخاب کنید.</p>
+  <label for="environment">محیط بازی</label>
+  <select id="environment"><option value="city">شهر</option><option value="forest">جنگل</option><option value="coast">ساحل</option><option value="desert">کویر</option></select>
+  <button class="primary" onclick="goToCarSelection()">ادامه و انتخاب خودرو</button>
+ </section>
+ <section id="stage2"><p>خودرو و رنگ دلخواهتان را انتخاب کنید؛ سپس رانندگی را آغاز کنید.</p>
+  <label for="carType">نوع ماشین</label>
+  <select id="carType"><option value="sedan">سدان</option><option value="suv">شاسی‌بلند</option><option value="sport">اسپرت</option></select>
+  <label for="color">رنگ ماشین</label><input id="color" type="color" value="#d92332">
+  <button class="primary" id="startGameBtn" onclick="startGame()" style="background:#159c62;font-size:18px">شروع بازی</button>
+  <button class="secondary" onclick="openShop()">فروشگاه و درآمدزایی</button>
+  <button class="secondary" onclick="backToEnvironment()">بازگشت به انتخاب محیط</button>
+ </section>
+ <div id="hint">پس از شروع، با فرمان مسیر را کنترل کنید؛ اعداد ۱ تا ۶ دور موتور و ترمز در پایین صفحه هستند.</div>
+</div></div>
+<div id="toast"></div><div id="wallet">🪙 <b id="coinBalance">۱٬۰۰۰</b> سکه</div>
 <button id="shopBtn" onclick="openShop()">فروشگاه 🛒</button>
 <div id="shopModal"><div id="shopBox"><h2>فروشگاه رانندگی</h2><p id="shopBalance" style="text-align:center">موجودی: ۱٬۰۰۰ سکه</p><div id="shopContent"></div><button id="shopClose" onclick="closeShop()">بازگشت به بازی</button></div></div>
 
@@ -113,40 +97,35 @@ function mat(c,rough=.65,metal=0){const key=c+'_'+rough+'_'+metal;if(!mats[key])
 function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(parent,rt,rb,h,m,x,y,z,segments=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 
-// سیستم اقتصاد بازی: موجودی و خودروهای خریداری‌شده در دستگاه ذخیره می‌شوند.
-const COIN_KEY='citydrive_coins_v1', OWN_KEY='citydrive_owned_v1', DAILY_KEY='citydrive_daily_v1';
+// اقتصاد محلی بازی؛ پرداخت واقعی و تبلیغات فقط پس از اتصال SDK اندروید فعال می‌شوند.
+const COIN_KEY='citydrive_coins_v1',OWN_KEY='citydrive_owned_v1',DAILY_KEY='citydrive_daily_v1';
 const catalog=[
- {id:'sedan',name:'سواری',price:400,kind:'sedan'}, {id:'suv',name:'شاسی‌بلند',price:800,kind:'suv'},
- {id:'classic',name:'کلاسیک',price:600,kind:'sedan'}, {id:'taxi',name:'تاکسی',price:1000,kind:'sedan'},
- {id:'tara',name:'تارا',price:1600,kind:'sedan'}, {id:'dena',name:'دنا پلاس',price:1400,kind:'sedan'},
- {id:'shahin',name:'شاهین',price:1200,kind:'sedan'}, {id:'207',name:'پژو ۲۰۷',price:1000,kind:'sport'},
- {id:'quick',name:'کوییک',price:800,kind:'sedan'}, {id:'toyota',name:'تویوتا',price:2400,kind:'suv'},
- {id:'bmw',name:'BMW',price:3600,kind:'sport'}, {id:'mercedes',name:'Mercedes-Benz',price:4000,kind:'sport'},
- {id:'range',name:'رنج‌روور',price:4400,kind:'suv'}, {id:'porsche',name:'پورشه',price:5000,kind:'sport'},
- {id:'lamborghini',name:'لامبورگینی',price:6000,kind:'sport'}
-];
+{id:'sedan',name:'سواری',price:400,kind:'sedan'},{id:'suv',name:'شاسی‌بلند',price:800,kind:'suv'},
+{id:'classic',name:'کلاسیک',price:600,kind:'sedan'},{id:'taxi',name:'تاکسی',price:1000,kind:'sedan'},
+{id:'tara',name:'تارا',price:1600,kind:'sedan'},{id:'dena',name:'دنا پلاس',price:1400,kind:'sedan'},
+{id:'shahin',name:'شاهین',price:1200,kind:'sedan'},{id:'207',name:'پژو ۲۰۷',price:1000,kind:'sport'},
+{id:'quick',name:'کوییک',price:800,kind:'sedan'},{id:'toyota',name:'تویوتا',price:2400,kind:'suv'},
+{id:'bmw',name:'BMW',price:3600,kind:'sport'},{id:'mercedes',name:'Mercedes-Benz',price:4000,kind:'sport'},
+{id:'range',name:'رنج‌روور',price:4400,kind:'suv'},{id:'porsche',name:'پورشه',price:5000,kind:'sport'},
+{id:'lamborghini',name:'لامبورگینی',price:6000,kind:'sport'}];
 const paidProducts=[
- {id:'coins_5000',name:'۵٬۰۰۰ سکه',price:'۴٬۵۰۰ تومان'},
- {id:'coins_15000',name:'۱۵٬۰۰۰ سکه',price:'۱۰٬۵۰۰ تومان'},
- {id:'sport_car',name:'خودروی اسپرت ویژه',price:'۱۴٬۷۰۰ تومان'},
- {id:'luxury_car',name:'خودروی لوکس ویژه',price:'۲۹٬۷۰۰ تومان'},
- {id:'remove_ads',name:'حذف تبلیغات اجباری',price:'۱۱٬۷۰۰ تومان'},
- {id:'vip',name:'عضویت VIP',price:'۱۷٬۷۰۰ تومان'}
-];
+{id:'coins_5000',name:'۵٬۰۰۰ سکه',price:'۴٬۵۰۰ تومان'},{id:'coins_15000',name:'۱۵٬۰۰۰ سکه',price:'۱۰٬۵۰۰ تومان'},
+{id:'sport_car',name:'خودروی اسپرت ویژه',price:'۱۴٬۷۰۰ تومان'},{id:'luxury_car',name:'خودروی لوکس ویژه',price:'۲۹٬۷۰۰ تومان'},
+{id:'remove_ads',name:'حذف تبلیغات اجباری',price:'۱۱٬۷۰۰ تومان'},{id:'vip',name:'عضویت VIP',price:'۱۷٬۷۰۰ تومان'}];
 let coins=Number(localStorage.getItem(COIN_KEY));if(!Number.isFinite(coins)||coins<0)coins=1000;
-let owned=JSON.parse(localStorage.getItem(OWN_KEY)||'["sedan","suv","sport"]');
-let distanceScore=0, rewardMeter=0;
+let owned;try{owned=JSON.parse(localStorage.getItem(OWN_KEY)||'["sedan","suv","sport"]');if(!Array.isArray(owned))owned=['sedan','suv','sport']}catch(e){owned=['sedan','suv','sport']}
+let rewardMeter=0;
 function fa(n){return Math.floor(n).toLocaleString('fa-IR')}
 function saveEconomy(){localStorage.setItem(COIN_KEY,String(coins));localStorage.setItem(OWN_KEY,JSON.stringify(owned));updateWallet()}
-function updateWallet(){ $('coinBalance').textContent=fa(coins);$('shopBalance').textContent='موجودی: '+fa(coins)+' سکه'; }
+function updateWallet(){$('coinBalance').textContent=fa(coins);$('shopBalance').textContent='موجودی: '+fa(coins)+' سکه'}
 function notify(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.style.display='none',2300)}
 function openShop(){renderShop();$('shopModal').style.display='flex'}
 function closeShop(){$('shopModal').style.display='none'}
 function renderShop(){
  const c=$('shopContent');let html='<div class="shopSection">خودروها و قیمت با سکه</div><div class="shopGrid">';
  for(const item of catalog){const has=owned.includes(item.id);html+=`<div class="shopItem"><b>${item.name}</b><br>قیمت: ${fa(item.price)} سکه<br><button ${has?'disabled':''} onclick="buyCar('${item.id}')">${has?'خریداری شده':'خرید خودرو'}</button></div>`}
- html+='</div><div class="shopSection">ارتقای خودرو</div><div class="shopItem">ارتقای موتور — هر مرحله ۴۸۰ سکه<button onclick="buyUpgrade()">خرید ارتقا</button><div id="upgradeInfo">سطح ارتقا: '+(Number(localStorage.getItem('citydrive_engine_level')||0))+'</div></div>';
- html+='<div class="shopSection">دریافت سکه رایگان</div><div class="shopGrid"><div class="shopItem">پاداش روزانه: ۳۰۰ سکه<button onclick="claimDaily()">دریافت پاداش روزانه</button></div><div class="shopItem">تماشای تبلیغ جایزه‌دار: ۲۰۰ سکه<button onclick="requestRewardAd()">تماشای تبلیغ</button></div></div>';
+ html+='</div><div class="shopSection">ارتقای خودرو</div><div class="shopItem">ارتقای موتور — هر مرحله ۴۸۰ سکه<button onclick="buyUpgrade()">خرید ارتقا</button><div>سطح ارتقا: '+(Number(localStorage.getItem('citydrive_engine_level')||0))+'</div></div>';
+ html+='<div class="shopSection">دریافت سکه رایگان</div><div class="shopGrid"><div class="shopItem">پاداش روزانه: ۳۰۰ سکه<button onclick="claimDaily()">دریافت پاداش روزانه</button></div><div class="shopItem">تبلیغ جایزه‌دار: ۲۰۰ سکه<button onclick="requestRewardAd()">تماشای تبلیغ</button></div></div>';
  html+='<div class="shopSection">خرید با پرداخت واقعی</div><div class="shopGrid">';
  for(const item of paidProducts){html+=`<div class="shopItem"><b>${item.name}</b><br>${item.price}<button onclick="buyWithBazaar('${item.id}')">خرید از کافه‌بازار</button></div>`}
  html+='</div><p style="font-size:11px;line-height:1.8;color:#cbd8e6">خرید واقعی و تبلیغ جایزه‌دار پس از اتصال SDK رسمی پرداخت بازار و شبکه تبلیغاتی در نسخه اندروید فعال می‌شوند. تا پیش از اتصال، پرداخت انجام نمی‌شود.</p>';
@@ -157,48 +136,50 @@ function buyUpgrade(){const cost=480;if(coins<cost){notify('برای ارتقا 
 function claimDaily(){const today=new Date().toISOString().slice(0,10);if(localStorage.getItem(DAILY_KEY)===today){notify('پاداش امروز قبلاً دریافت شده است.');return}coins+=300;localStorage.setItem(DAILY_KEY,today);saveEconomy();renderShop();notify('۳۰۰ سکه پاداش روزانه دریافت شد.')}
 function requestRewardAd(){if(window.AndroidAds&&typeof window.AndroidAds.showRewarded==='function'){window.AndroidAds.showRewarded('coin_reward');notify('درخواست تبلیغ ارسال شد؛ سکه پس از تأیید نمایش تبلیغ اضافه می‌شود.')}else notify('اتصال SDK تبلیغات هنوز انجام نشده؛ پاداش فعلاً قابل دریافت نیست.')}
 window.onRewardedAdCompleted=function(placement,verified){if(placement==='coin_reward'&&verified===true){coins+=200;saveEconomy();notify('۲۰۰ سکه بابت تماشای تبلیغ دریافت شد.')}};
-// اپ اندروید باید پس از تأیید خرید، این تابع را از پل بومی فراخوانی کند.
-window.onBazaarPurchaseResult=function(productId,success){if(!success){notify('پرداخت انجام نشد.');return}if(productId==='coins_5000')coins+=5000;else if(productId==='coins_15000')coins+=15000;else if(productId==='remove_ads')localStorage.setItem('citydrive_ads_removed','1');else if(productId==='vip')localStorage.setItem('citydrive_vip','1');else if(productId==='sport_car'){owned.push('sport');}else if(productId==='luxury_car'){owned.push('lamborghini');}saveEconomy();renderShop();notify('خرید با موفقیت تأیید شد.')};
-function buyWithBazaar(id){if(window.AndroidBazaar&&typeof window.AndroidBazaar.purchase==='function'){window.AndroidBazaar.purchase(id)}else notify('پرداخت بازار هنوز به پروژه اندروید متصل نشده است؛ خرید واقعی فعال نیست.')}
-window.openShop=openShop;window.closeShop=closeShop;window.buyCar=buyCar;window.buyUpgrade=buyUpgrade;window.claimDaily=claimDaily;window.requestRewardAd=requestRewardAd;window.buyWithBazaar=buyWithBazaar;
+window.onBazaarPurchaseResult=function(productId,success){if(!success){notify('پرداخت انجام نشد.');return}if(productId==='coins_5000')coins+=5000;else if(productId==='coins_15000')coins+=15000;else if(productId==='remove_ads')localStorage.setItem('citydrive_ads_removed','1');else if(productId==='vip')localStorage.setItem('citydrive_vip','1');else if(productId==='sport_car'&&!owned.includes('sport'))owned.push('sport');else if(productId==='luxury_car'&&!owned.includes('lamborghini'))owned.push('lamborghini');saveEconomy();renderShop();notify('خرید با موفقیت تأیید شد.')};
+function buyWithBazaar(id){if(window.AndroidBazaar&&typeof window.AndroidBazaar.purchase==='function')window.AndroidBazaar.purchase(id);else notify('پرداخت بازار هنوز به پروژه اندروید متصل نشده است؛ خرید واقعی فعال نیست.')}
+Object.assign(window,{openShop,closeShop,buyCar,buyUpgrade,claimDaily,requestRewardAd,buyWithBazaar});
 updateWallet();
 
+function roadCenter(z){return 4.3*Math.sin(z*Math.PI*2/240)+1.0*Math.sin(z*Math.PI*4/240)}
+function roadHeight(z){return .65*Math.sin(z*Math.PI*2/240)+.22*Math.sin(z*Math.PI*4/240)}
+function roadSlope(fn,z){return (fn(z+.5)-fn(z-.5))}
+function makeRoadStrip(parent,zStart,zEnd,step,offset,halfWidth,material,lift=0){
+ const positions=[],indices=[];let row=0;
+ for(let z=zStart;z<=zEnd+step*.25;z+=step){
+  const x=roadCenter(z),y=roadHeight(z)+lift,dx=roadSlope(roadCenter,z);
+  const inv=1/Math.sqrt(1+dx*dx),nx=inv,nz=-dx*inv;
+  const cx=x+nx*offset,cz=z+nz*offset;
+  positions.push(cx-nx*halfWidth,y,cz-nz*halfWidth,cx+nx*halfWidth,y,cz+nz*halfWidth);
+  if(row>0){const a=(row-1)*2,b=a+1,c=row*2,d=c+1;indices.push(a,b,c,b,d,c)}
+  row++;
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
 function init(){
- scene=new THREE.Scene();scene.background=new THREE.Color(environment==='desert'?0xe8c58d:0x87bce0);scene.fog=new THREE.Fog(scene.background,90,310);
- camera=new THREE.PerspectiveCamera(63,innerWidth/innerHeight,.1,700);
+ scene=new THREE.Scene();scene.background=new THREE.Color(environment==='desert'?0xe8c58d:environment==='coast'?0x9bcce4:0x87bce0);scene.fog=new THREE.Fog(scene.background,115,390);
+ camera=new THREE.PerspectiveCamera(63,innerWidth/innerHeight,.1,900);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- $('game').appendChild(renderer.domElement);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffffff,0x59604b,2.1));
- const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-25,55,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const sun=new THREE.DirectionalLight(0xffffff,2.0);sun.position.set(-25,55,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  clock=new THREE.Clock();buildWorld();buildCar();animate();
 }
-function roadCenter(z){
- // مسیر موج‌دار و پیوسته؛ دوره ۲۴۰ واحدی با چرخه جاده هماهنگ است.
- return 4.3*Math.sin(z*Math.PI*2/240)+1.0*Math.sin(z*Math.PI*4/240);
-}
-function roadHeight(z){
- return .65*Math.sin(z*Math.PI*2/240)+.22*Math.sin(z*Math.PI*4/240);
-}
-function roadSlope(fn,z){return (fn(z+1)-fn(z-1))/2}
 function buildWorld(){
  world=new THREE.Group();scene.add(world);
  const ground=environment==='desert'?0xc5a06a:environment==='forest'?0x397444:environment==='coast'?0x6d9d65:0x567b49;
- box(world,600,.2,600,mat(ground),0,-.22,0);
- // جاده قطعه‌قطعه ساخته می‌شود تا پیچ‌های چپ و راست و فراز و فرود واقعی دیده شوند.
- for(let z=-360;z<360;z+=6){
-  const x=roadCenter(z),y=roadHeight(z),yaw=Math.atan(roadSlope(roadCenter,z)),pitch=-Math.atan(roadSlope(roadHeight,z));
-  const road=box(world,14,.14,6.25,mat(0x292d32),x,y,z);road.rotation.y=yaw;road.rotation.x=pitch;
-  for(const side of [-1,1]){
-   const edge=box(world,.18,.09,6.25,mat(0xd7d1b8),x+side*7.05,y+.08,z);edge.rotation.y=yaw;edge.rotation.x=pitch;
-  }
-  if(Math.round((z+360)/12)%2===0){
-   const dash=box(world,.16,.04,4.2,mat(0xf4f4e9),x,y+.10,z);dash.rotation.y=yaw;dash.rotation.x=pitch;
-  }
- }
- // محیط اطراف
- for(let s of [-1,1])for(let z=-280;z<290;z+=25){
-  const x=s*(16+Math.random()*10);
+ box(world,1000,.2,1200,mat(ground),0,-.22,0);
+ const roadMat=mat(0x292d32,.94),edgeMat=mat(0xe4dfcf,.8),lineMat=mat(0xf4f1dc,.8);
+ // آسفالت به شکل یک نوار پیوسته ساخته می‌شود؛ دیگر بین قطعات جاده شکاف سبز ایجاد نمی‌شود.
+ makeRoadStrip(world,-720,720,1.25,0,7.5,roadMat,.015);
+ makeRoadStrip(world,-720,720,1.25,-7.12,.13,edgeMat,.055);
+ makeRoadStrip(world,-720,720,1.25,7.12,.13,edgeMat,.055);
+ for(let z=-720;z<720;z+=24)makeRoadStrip(world,z,z+5,1.25,0,.105,lineMat,.065);
+
+ // محیط اطراف جاده
+ for(const s of [-1,1])for(let z=-650;z<660;z+=28){
+  const x=s*(17+Math.random()*12);
   if(environment==='city'){
    const h=9+Math.random()*19;box(world,8,h,9,mat([0x9caab5,0xc0b5a5,0x788b9c,0x9a8b7b][Math.floor(Math.random()*4)]),x,h/2,z);
    for(let yy=2;yy<h-1;yy+=3)for(let xx=-2;xx<=2;xx+=2)box(world,.8,.9,.07,mat(0x31536d),x+xx,yy,z-4.56);
@@ -209,207 +190,130 @@ function buildWorld(){
    const crown=new THREE.Mesh(new THREE.SphereGeometry(environment==='coast'?2.1:2.7,9,7),mat(environment==='coast'?0x2d713c:0x246638));crown.position.set(x,3.8,z);crown.castShadow=true;world.add(crown);
   }
  }
- if(environment==='coast'){box(world,180,.12,600,mat(0x238bb7),115,-.12,0)}
- addRoadSigns();
- buildTraffic();
+ if(environment==='coast')box(world,180,.12,1200,mat(0x238bb7),125,-.12,0);
+ addRoadSigns();buildTraffic();
 }
 function buildTraffic(){
- trafficVehicles=[];
- const types=['car','truck','bike','motorcycle'];
- const paintColors=[0x2874c8,0xe0b52c,0xeeeeee,0x2d9b61,0xb83a32,0x555b65];
- // وسایل نقلیه در خطوط روبه‌روی خودرو و در فواصل مختلف جاده
- for(let i=0;i<6;i++){
-  const type=['car','truck','car','motorcycle','car','bike'][i],g=new THREE.Group();
-  const paint=mat(paintColors[i%paintColors.length],.42,.25);
-  const rubber=mat(0x111315),glass=mat(0x25485b,.22,.15);
+ trafficVehicles=[];const paintColors=[0x2874c8,0xe0b52c,0xeeeeee,0x2d9b61,0xb83a32,0x555b65];
+ const types=['car','truck','car','motorcycle','car','bike'];
+ const lanes=[-3.1,3.1,0,-3.1,3.1,0];
+ for(let i=0;i<types.length;i++){
+  const type=types[i],g=new THREE.Group(),paint=mat(paintColors[i],.42,.25),rubber=mat(0x111315),glass=mat(0x25485b,.22,.15);
   if(type==='truck'){
-   box(g,1.9,.85,3.0,paint,0,.85,0);
-   box(g,1.85,1.35,1.15,mat(0xd0d2d3),0,1.85,-.75);
-   box(g,1.45,.65,.05,glass,0,2.0,-1.34);
-   for(const s of [-1,1])for(const z of [-1.05,1.05]){
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,14),rubber);
-    w.rotation.z=Math.PI/2;w.position.set(s*1,.38,z);g.add(w);
-   }
+   box(g,1.9,.85,3,paint,0,.85,0);box(g,1.85,1.35,1.15,mat(0xd0d2d3),0,1.85,-.75);box(g,1.45,.65,.05,glass,0,2,-1.34);
+   for(const s of [-1,1])for(const z of [-1.05,1.05]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,14),rubber);w.rotation.z=Math.PI/2;w.position.set(s, .38,z);g.add(w)}
   }else if(type==='bike'){
-   // دوچرخه با دو چرخ باریک، فریم و فرمان
-   for(const z of [-.72,.72]){
-    const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,18),rubber);
-    w.rotation.y=Math.PI/2;w.position.set(0,.42,z);g.add(w);
-   }
-   const frame=mat(0xd52e35,.4,.35);
-   const a= new THREE.Vector3(0,.42,-.72),b=new THREE.Vector3(0,.95,0),c=new THREE.Vector3(0,.42,.72);
-   function rod(p1,p2,r,m){const d=new THREE.Vector3().subVectors(p2,p1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(p1).add(p2).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o)}
-   rod(a,b,.045,frame);rod(b,c,.045,frame);rod(a,c,.04,frame);
-   rod(b,new THREE.Vector3(0,1.35,-.12),.045,rubber);
-   rod(new THREE.Vector3(0,1.35,-.12),new THREE.Vector3(0,1.35,.18),.04,rubber);
+   for(const z of [-.72,.72]){const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,18),rubber);w.rotation.y=Math.PI/2;w.position.set(0,.42,z);g.add(w)}
+   const frame=mat(0xd52e35,.4,.35),a=new THREE.Vector3(0,.42,-.72),b=new THREE.Vector3(0,.95,0),c=new THREE.Vector3(0,.42,.72);
+   function rod(p1,p2,r,m){const d=new THREE.Vector3().subVectors(p2,p1),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(p1).add(p2).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o)}
+   rod(a,b,.045,frame);rod(b,c,.045,frame);rod(a,c,.04,frame);rod(b,new THREE.Vector3(0,1.35,-.12),.045,rubber);rod(new THREE.Vector3(0,1.35,-.12),new THREE.Vector3(0,1.35,.18),.04,rubber);
    const rider=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x273b58));rider.position.set(0,1.55,0);g.add(rider);
   }else if(type==='motorcycle'){
-   for(const z of [-.62,.62]){
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,16),rubber);w.rotation.z=Math.PI/2;w.position.set(0,.32,z);g.add(w);
-   }
-   box(g,.38,.55,.95,paint,0,.82,0);
-   box(g,.5,.18,.38,mat(0x22262b),0,1.2,-.18);
+   for(const z of [-.62,.62]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.16,16),rubber);w.rotation.z=Math.PI/2;w.position.set(0,.32,z);g.add(w)}
+   box(g,.38,.55,.95,paint,0,.82,0);box(g,.5,.18,.38,mat(0x22262b),0,1.2,-.18);
    const rider=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat(0x273b58));rider.position.set(0,1.52,-.1);g.add(rider);
   }else{
-   box(g,1.65,.55,2.8,paint,0,.72,0);
-   box(g,1.38,.68,1.35,glass,0,1.28,-.12);
-   for(const s of [-1,1])for(const z of [-.95,.95]){
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(s*.83,.35,z);g.add(w);
-   }
+   box(g,1.65,.55,2.8,paint,0,.72,0);box(g,1.38,.68,1.35,glass,0,1.28,-.12);
+   for(const s of [-1,1])for(const z of [-.95,.95]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(s*.83,.35,z);g.add(w)}
   }
-  const z=-48-i*46, lane=[-3.1,3.1,0,-3.1,3.1,0][i];
-  g.position.set(roadCenter(z)+lane,roadHeight(z)+.02,z);
-  g.userData.kind=type;g.userData.lane=lane;
-  world.add(g);trafficVehicles.push(g);
+  const z=-55-i*58;g.position.set(roadCenter(z)+lanes[i],roadHeight(z)+.03,z);g.rotation.y=Math.atan(roadSlope(roadCenter,z));
+  g.userData.kind=type;g.userData.lane=lanes[i];g.userData.hitCooldown=false;world.add(g);trafficVehicles.push(g);
  }
 }
 function addRoadSigns(){
  const signMat=mat(0xf2f2ed),red=mat(0xc62828),blue=mat(0x1265a8),dark=mat(0x20252b);
- for(let z=-225;z<240;z+=75){
-  for(const side of [-1,1]){
-   const x=side*9.2;
-   cylinder(world,.07,.07,3.2,dark,x,1.6,z,10);
-   // صفحه تابلو
-   const board=box(world,1.05,1.05,.12,signMat,x,3.25,z);
-   board.rotation.z=0;
-   // حاشیه قرمز و نشانه ساده قابل تشخیص
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(.43,.075,8,24),red);rim.position.set(x,3.25,z-.09);world.add(rim);
-   if(Math.abs(z)%150===0){
-    box(world,.48,.12,.04,red,x,3.25,z-.17);
-   }else{
-    const triangle=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,3),red);triangle.position.set(x,3.25,z-.16);world.add(triangle);
-   }
-  }
- }
- // تابلو سرعت مجاز در دو سمت مسیر
- for(const side of [-1,1]){
-  const x=side*9.4,z=-95;
-  cylinder(world,.065,.065,3.2,dark,x,1.6,z,10);
-  box(world,1.15,.9,.13,blue,x,3.1,z);
-  const inner=box(world,.83,.62,.04,signMat,x,3.1,z-.09);
-  // نمایش عدد 60 به شکل دو میله گرافیکی ساده
-  box(world,.10,.38,.04,blue,x-.18,3.1,z-.14);
-  box(world,.10,.38,.04,blue,x+.18,3.1,z-.14);
+ for(let z=-600;z<620;z+=100)for(const side of [-1,1]){
+  const x=roadCenter(z)+side*9.2;cylinder(world,.07,.07,3.2,dark,x,1.6,z,10);box(world,1.05,1.05,.12,signMat,x,3.25,z);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.43,.075,8,24),red);rim.position.set(x,3.25,z-.09);world.add(rim);
+  if(Math.abs(z)%200===0)box(world,.48,.12,.04,red,x,3.25,z-.17);
+  else{const tri=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,3),red);tri.position.set(x,3.25,z-.16);world.add(tri)}
  }
 }
 function buildCar(){
- if(car)scene.remove(car);
- car=new THREE.Group();scene.add(car);
- const paint=mat(color,.32,.55),glass=mat(0x18394d,.2,.3),rubber=mat(0x101216),rim=mat(0xb9c4ca,.25,.8),light= new THREE.MeshStandardMaterial({color:0xfff0c2,emissive:0x665522}),tail=new THREE.MeshStandardMaterial({color:0xff2424,emissive:0x661010});
- const suv=carType==='suv',sport=carType==='sport';
- const width=suv?2.12:1.92,bodyLen=sport?4.25:4.55;
- // بدنه اصلی و کاپوت/صندوق با حجم‌های جدا برای فرم خودرو
- box(car,width,.48,bodyLen,paint,0,.78,0);
- box(car,width*.94,.22,1.18,paint,0,1.04,1.48); // کاپوت
- box(car,width*.94,.25,1.0,paint,0,1.02,-1.62); // صندوق
- const cabinLen=suv?2.25:sport?1.72:2.0,cabinH=suv?1.0:.82,cabinY=1.48;
- box(car,width*.82,cabinH,cabinLen,paint,0,cabinY,-.12);
- // شیشه جلو و عقب
- box(car,width*.76,cabinH*.72,.055,glass,0,cabinY+.04,.91);
- box(car,width*.76,cabinH*.72,.055,glass,0,cabinY+.04,-1.14);
- // شیشه‌های جانبی
+ if(car)scene.remove(car);car=new THREE.Group();scene.add(car);
+ const paint=mat(color,.32,.55),glass=mat(0x18394d,.2,.3),rubber=mat(0x101216),rim=mat(0xb9c4ca,.25,.8);
+ const light=new THREE.MeshStandardMaterial({color:0xfff0c2,emissive:0x665522}),tail=new THREE.MeshStandardMaterial({color:0xff2424,emissive:0x661010});
+ const suv=carType==='suv',sport=carType==='sport',width=suv?2.12:1.92,bodyLen=sport?4.25:4.55;
+ box(car,width,.48,bodyLen,paint,0,.78,0);box(car,width*.94,.22,1.18,paint,0,1.04,1.48);box(car,width*.94,.25,1,paint,0,1.02,-1.62);
+ const cabinLen=suv?2.25:sport?1.72:2,cabinH=suv?1:.82,cabinY=1.48;
+ box(car,width*.82,cabinH,cabinLen,paint,0,cabinY,-.12);box(car,width*.76,cabinH*.72,.055,glass,0,cabinY+.04,.91);box(car,width*.76,cabinH*.72,.055,glass,0,cabinY+.04,-1.14);
  for(const s of [-1,1]){
-  box(car,.045,cabinH*.66,cabinLen*.72,glass,s*width*.414,cabinY+.03,-.12);
-  box(car,.12,.08,.28,paint,s*width*.51,1.22,.55);
-  // آینه
-  box(car,.22,.12,.18,paint,s*width*.55,1.28,.72);
-  // چرخ‌ها و رینگ
+  box(car,.045,cabinH*.66,cabinLen*.72,glass,s*width*.414,cabinY+.03,-.12);box(car,.12,.08,.28,paint,s*width*.51,1.22,.55);box(car,.22,.12,.18,paint,s*width*.55,1.28,.72);
   for(const z of [-1.48,1.45]){
    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),rubber);tire.rotation.z=Math.PI/2;tire.position.set(s*(width/2),.48,z);tire.castShadow=true;car.add(tire);
-   const wheelHub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.295,20),rim);wheelHub.rotation.z=Math.PI/2;wheelHub.position.set(s*(width/2),.48,z);car.add(wheelHub);
-   for(let k=0;k<5;k++){const spoke=box(car,.025,.32,.035,rim,s*(width/2+(.16*(s))),.48,z);spoke.rotation.x=k*Math.PI/5}
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.295,20),rim);hub.rotation.z=Math.PI/2;hub.position.set(s*(width/2),.48,z);car.add(hub);
   }
  }
- // سپرها و چراغ‌ها
- box(car,width*1.02,.22,.18,mat(0x242a30,.5,.4),0,.58,2.25);
- box(car,width*1.02,.22,.18,mat(0x242a30,.5,.4),0,.58,-2.25);
- for(const s of [-1,1]){
-  box(car,.42,.18,.08,light,s*.58,1.0,2.28);
-  box(car,.38,.16,.08,tail,s*.58,1.0,-2.28);
-  box(car,.12,.16,.08,mat(0x33383d),s*.78,.94,2.29);
- }
- // جلوپنجره
- box(car,.72,.22,.06,mat(0x15191d),0,.79,2.31);
- if(sport){box(car,1.5,.12,.24,mat(0x171b20),0,.52,-2.22)}
- else if(suv){box(car,.5,.08,.12,mat(0x343a40),0,1.99,-.12)}
+ box(car,width*1.02,.22,.18,mat(0x242a30,.5,.4),0,.58,2.25);box(car,width*1.02,.22,.18,mat(0x242a30,.5,.4),0,.58,-2.25);
+ for(const s of [-1,1]){box(car,.42,.18,.08,light,s*.58,1,2.28);box(car,.38,.16,.08,tail,s*.58,1,-2.28)}
+ box(car,.72,.22,.06,mat(0x15191d),0,.79,2.31);if(sport)box(car,1.5,.12,.24,mat(0x171b20),0,.52,-2.22);else if(suv)box(car,.5,.08,.12,mat(0x343a40),0,1.99,-.12);
  car.position.set(0,0,0);
 }
-function goToCarSelection(){
- environment=$('environment').value;
- $('stage1').style.display='none';$('stage2').style.display='block';$('hint').textContent='نوع و رنگ خودرو را انتخاب کنید؛ سپس شروع رانندگی را بزنید.';
-}
-function backToEnvironment(){
- $('stage2').style.display='none';$('stage1').style.display='block';
- $('hint').textContent='ابتدا محیط رانندگی را انتخاب کنید.';
-}
+function goToCarSelection(){environment=$('environment').value;$('stage1').style.display='none';$('stage2').style.display='block';$('hint').textContent='نوع و رنگ خودرو را انتخاب کنید؛ سپس شروع رانندگی را بزنید.'}
+function backToEnvironment(){$('stage2').style.display='none';$('stage1').style.display='block';$('hint').textContent='ابتدا محیط رانندگی را انتخاب کنید.'}
 function startGame(){
  carType=$('carType').value;color=new THREE.Color($('color').value).getHex();
- if(!renderer)init();else{scene.background=new THREE.Color(environment==='desert'?0xe8c58d:0x87bce0);scene.remove(world);scene.remove(car);buildWorld();buildCar()}
+ if(!renderer)init();else{
+  scene.background=new THREE.Color(environment==='desert'?0xe8c58d:environment==='coast'?0x9bcce4:0x87bce0);
+  scene.fog.color.copy(scene.background);scene.remove(world);scene.remove(car);buildWorld();buildCar();
+ }
  $('menu').style.display='none';$('dashboard').style.display='flex';$('controls').style.display='flex';$('wallet').style.display='block';$('shopBtn').style.display='block';updateWallet();
- speed=0;rpm=850;level=1;playerOffset=0;world.position.z=0;car.position.set(roadCenter(0),roadHeight(0),0);setLevel(1);trafficVehicles.forEach((v,i)=>{const z=-48-i*46;v.position.z=z;v.userData.lane=[-3.1,3.1,0,-3.1,3.1,0][i];v.position.x=roadCenter(z)+v.userData.lane;v.position.y=roadHeight(z)+.02;v.userData.hitCooldown=false});running=true;clock.getDelta();
+ speed=0;rpm=850;level=1;playerOffset=0;steer=0;targetSteer=0;brake=false;world.position.z=0;
+ car.position.set(roadCenter(0),roadHeight(0)+.08,0);
+ trafficVehicles.forEach((v,i)=>{const z=-55-i*58;v.position.set(roadCenter(z)+v.userData.lane,roadHeight(z)+.03,z);v.rotation.y=Math.atan(roadSlope(roadCenter,z));v.userData.hitCooldown=false});
+ setLevel(1);running=true;clock.getDelta();
 }
-function setLevel(n){
- level=n;
- document.querySelectorAll('#numbers button').forEach((b,i)=>b.classList.toggle('active',i===n-1));
- // انتخاب سطح دور موتور، شتاب را فعال می‌کند؛ برای کاهش سرعت ترمز را نگه دارید.
-}
+function setLevel(n){level=THREE.MathUtils.clamp(Number(n)||1,1,6);document.querySelectorAll('#numbers button').forEach((b,i)=>b.classList.toggle('active',i===level-1))}
 function animate(){
  requestAnimationFrame(animate);if(!renderer)return;
  const dt=Math.min(clock.getDelta(),.04);
  if(running){
-  // دور موتور انتخاب‌شده نقش گاز را دارد و خودرو پیوسته شتاب می‌گیرد.
   speed=Math.min(220,speed+(2.5+level*2.7)*dt);
-  if(brake)speed=Math.max(0,speed-dt*42);
-  else speed=Math.max(0,speed-dt*.35);
+  if(brake)speed=Math.max(0,speed-dt*52);else speed=Math.max(0,speed-dt*.35);
   steer+=(targetSteer-steer)*Math.min(1,dt*7);
-  const lateralRate=(3.8+speed*0.035);
-  playerOffset+=steer*lateralRate*dt;
-  playerOffset=THREE.MathUtils.clamp(playerOffset,-5.1,5.1);
-  car.rotation.y=-steer*.22;
+  playerOffset=THREE.MathUtils.clamp(playerOffset+steer*(3.8+speed*.035)*dt,-5.1,5.1);
   const roadMotion=speed*dt*.23;
-  rewardMeter+=speed*dt*.1; if(rewardMeter>=1000){const score=Math.floor(rewardMeter);const earned=Math.floor(score/10);coins+=earned;rewardMeter=0;saveEconomy();notify(earned+' سکه بابت رانندگی دریافت کردی.');}
-  world.position.z+=roadMotion;if(world.position.z>240)world.position.z-=240;
+  rewardMeter+=speed*dt*.1;
+  if(rewardMeter>=1000){const earned=Math.floor(rewardMeter/10);coins+=earned;rewardMeter=0;saveEconomy();notify(earned+' سکه بابت رانندگی دریافت کردی.')}
+  // جهان جاده حرکت می‌کند؛ خودروهای ترافیک در مختصات محلی ثابت می‌مانند تا سرعتشان دو برابر نشود.
+  world.position.z+=roadMotion;
+  if(world.position.z>=240){world.position.z-=240;for(const v of trafficVehicles)v.position.z+=240;}
   const playerRoadZ=-world.position.z;
-  car.position.x=roadCenter(playerRoadZ)+playerOffset;
-  car.position.y=roadHeight(playerRoadZ);
+  car.position.x=roadCenter(playerRoadZ)+playerOffset;car.position.y=roadHeight(playerRoadZ)+.08;
+  car.rotation.y=Math.atan(roadSlope(roadCenter,playerRoadZ))-steer*.22;
   for(const v of trafficVehicles){
-   v.position.z+=roadMotion;
-   v.position.x=roadCenter(v.position.z)+v.userData.lane;
-   v.position.y=roadHeight(v.position.z)+.02;
-   // برخورد فقط سرعت را کم می‌کند؛ بازی متوقف یا صفحه منو باز نمی‌شود.
-   const halfWidth = v.userData.kind==='truck' ? 1.15 : v.userData.kind==='bike' ? 0.65 : v.userData.kind==='motorcycle' ? 0.8 : 1.0;
-   const hitZ=Math.abs(v.position.z-car.position.z)<3.4;
-   const hitX=Math.abs(v.position.x-car.position.x)<(1.05+halfWidth);
-   if(hitZ && hitX && !v.userData.hitCooldown){
-    speed=Math.max(8,speed*0.38);
-    v.userData.hitCooldown=true;
-    v.position.z=-260-Math.random()*35;v.position.x=roadCenter(v.position.z)+v.userData.lane;v.position.y=roadHeight(v.position.z)+.02;
+   const trafficWorldZ=v.position.z+world.position.z;
+   const halfWidth=v.userData.kind==='truck'?1.15:v.userData.kind==='bike'?.65:v.userData.kind==='motorcycle'?.8:1;
+   if(Math.abs(trafficWorldZ)<3.35&&Math.abs(v.position.x-car.position.x)<1.05+halfWidth&&!v.userData.hitCooldown){
+    speed=Math.max(8,speed*.38);v.userData.hitCooldown=true;
+    const newWorldZ=-270-Math.random()*35;v.position.z=newWorldZ-world.position.z;
+    v.position.x=roadCenter(v.position.z)+v.userData.lane;v.position.y=roadHeight(v.position.z)+.03;
     notify('برخورد! سرعت کاهش یافت؛ رانندگی ادامه دارد.');
    }
-   if(v.userData.hitCooldown && v.position.z < -80) v.userData.hitCooldown=false;
-   if(v.position.z>13){
-    v.position.z=-250-Math.random()*45;
-    const lane=[-3.1,0,3.1][Math.floor(Math.random()*3)];v.userData.lane=lane;
-    v.position.x=roadCenter(v.position.z)+lane;v.position.y=roadHeight(v.position.z)+.02;
+   if(v.userData.hitCooldown&&trafficWorldZ < -80)v.userData.hitCooldown=false;
+   if(trafficWorldZ>14){
+    const newWorldZ=-260-Math.random()*55;v.position.z=newWorldZ-world.position.z;
+    const lanes=[-3.1,0,3.1];v.userData.lane=lanes[Math.floor(Math.random()*lanes.length)];
+    v.position.x=roadCenter(v.position.z)+v.userData.lane;v.position.y=roadHeight(v.position.z)+.03;v.userData.hitCooldown=false;
    }
+   v.rotation.y=Math.atan(roadSlope(roadCenter,v.position.z));
   }
   rpm=Math.round(Math.min(7500,850+level*720+speed*18));
-  $('speed').textContent=Math.round(speed);$('rpm').textContent=Math.min(7500,rpm);
-  $('gear').textContent=speed<1?'N':speed<30?'1':speed<65?'2':speed<110?'3':'4';
+  $('speed').textContent=Math.round(speed);$('rpm').textContent=rpm;$('gear').textContent=speed<1?'N':speed<30?'1':speed<65?'2':speed<110?'3':'4';
  }
- camera.position.lerp(new THREE.Vector3(car.position.x*.35,car.position.y+4.8,9.5),.08);camera.lookAt(car.position.x*.25,car.position.y+1.05,-4);
- renderer.render(scene,camera);
+ camera.position.lerp(new THREE.Vector3(car.position.x*.35,car.position.y+4.8,9.5),.08);
+ camera.lookAt(car.position.x*.25,car.position.y+1.05,-4);renderer.render(scene,camera);
 }
 function hold(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
 hold('brake',()=>brake=true,()=>brake=false);
-let wheel=$('steering'),pointer=null;
+const wheel=$('steering');let pointer=null;
 wheel.addEventListener('pointerdown',e=>{pointer=e.pointerId;wheel.setPointerCapture(e.pointerId)});
-wheel.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const r=wheel.getBoundingClientRect();const dx=e.clientX-r.left-r.width/2;targetSteer=THREE.MathUtils.clamp(dx/(r.width*.38),-1,1);wheel.style.transform=`rotate(${targetSteer*110}deg)`});
+wheel.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const r=wheel.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2;targetSteer=THREE.MathUtils.clamp(dx/(r.width*.38),-1,1);wheel.style.transform=`rotate(${targetSteer*110}deg)`});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wheel.addEventListener(ev,()=>{pointer=null;targetSteer=0;wheel.style.transform='rotate(0deg)'}));
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowDown')brake=true;if(e.key==='ArrowLeft')targetSteer=1;if(e.key==='ArrowRight')targetSteer=-1});
 window.addEventListener('keyup',e=>{if(e.key==='ArrowDown')brake=false;if(e.key==='ArrowLeft'||e.key==='ArrowRight')targetSteer=0});
-window.goToCarSelection=goToCarSelection;window.backToEnvironment=backToEnvironment;window.startGame=startGame;window.setLevel=setLevel;
+Object.assign(window,{goToCarSelection,backToEnvironment,startGame,setLevel});
 </script>
 </body>
 </html>
