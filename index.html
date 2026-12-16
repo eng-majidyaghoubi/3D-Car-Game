@@ -81,7 +81,7 @@ button{color:#fff;border:1px solid #ffffff45;background:#263c55;border-radius:10
    <button class="primary" id="startGameBtn" onclick="startGame()" style="background:#159c62;font-size:18px;font-weight:bold">شروع بازی</button>
    <button class="secondary" onclick="backToEnvironment()">بازگشت به انتخاب محیط</button>
   </section>
-  <div id="hint">پس از شروع، با فرمان مسیر را کنترل کنید؛ گاز و ترمز در پایین صفحه قرار دارند.</div>
+  <div id="hint">با کشیدن انگشت به چپ و راست روی فرمان، خودرو را بین خطوط جابه‌جا کنید.</div>
  </div>
 </div>
 <div id="toast"></div>
@@ -310,9 +310,9 @@ function animate(){
   if(brake)speed=Math.max(0,speed-dt*42);
   else speed=Math.max(0,speed-dt*.35);
   steer+=(targetSteer-steer)*Math.min(1,dt*7);
-  const lateralRate=(0.75+speed*0.026);
+  const lateralRate=(4.2+speed*0.018);
   car.position.x+=steer*lateralRate*dt;
-  car.position.x=THREE.MathUtils.clamp(car.position.x,-5.1,5.1);
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-5.7,5.7);
   car.rotation.y=-steer*.22;
   const roadMotion=speed*dt*.23;
   world.position.z+=roadMotion;if(world.position.z>36)world.position.z-=36;
@@ -325,8 +325,10 @@ function animate(){
      v.userData.kind==='truck' ? 1.15 :
      v.userData.kind==='bike' ? 0.65 :
      v.userData.kind==='motorcycle' ? 0.8 : 1.0;
-   const longitudinalHit = Math.abs(v.position.z) < 2.65;
-   const lateralHit = Math.abs(v.position.x-car.position.x) < (0.96+halfWidth);
+   const trafficWorldPos = new THREE.Vector3();
+   v.getWorldPosition(trafficWorldPos);
+   const longitudinalHit = Math.abs(trafficWorldPos.z-car.position.z) < 3.6;
+   const lateralHit = Math.abs(trafficWorldPos.x-car.position.x) < (1.05+halfWidth);
 
    if(longitudinalHit && lateralHit){
     collision=true;
@@ -352,10 +354,29 @@ function animate(){
 }
 function hold(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
 hold('brake',()=>brake=true,()=>brake=false);
-let wheel=$('steering'),pointer=null;
-wheel.addEventListener('pointerdown',e=>{pointer=e.pointerId;wheel.setPointerCapture(e.pointerId)});
-wheel.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const r=wheel.getBoundingClientRect();const dx=e.clientX-r.left-r.width/2;targetSteer=THREE.MathUtils.clamp(dx/(r.width*.38),-1,1);wheel.style.transform=`rotate(${targetSteer*110}deg)`});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wheel.addEventListener(ev,()=>{pointer=null;targetSteer=0;wheel.style.transform='rotate(0deg)'}));
+let wheel=$('steering'),pointer=null,wheelRect=null;
+function updateSteeringFromPointer(e){
+ if(!wheelRect)return;
+ const dx=e.clientX-(wheelRect.left+wheelRect.width/2);
+ targetSteer=THREE.MathUtils.clamp(dx/(wheelRect.width*.24),-1,1);
+}
+wheel.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ pointer=e.pointerId;
+ wheelRect=wheel.getBoundingClientRect();
+ wheel.setPointerCapture(e.pointerId);
+ updateSteeringFromPointer(e);
+});
+wheel.addEventListener('pointermove',e=>{
+ if(pointer!==e.pointerId)return;
+ e.preventDefault();
+ updateSteeringFromPointer(e);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wheel.addEventListener(ev,()=>{
+ pointer=null;
+ wheelRect=null;
+ targetSteer=0;
+}));
 window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowDown')brake=true;if(e.key==='ArrowLeft')targetSteer=1;if(e.key==='ArrowRight')targetSteer=-1});
 window.addEventListener('keyup',e=>{if(e.key==='ArrowDown')brake=false;if(e.key==='ArrowLeft'||e.key==='ArrowRight')targetSteer=0});
