@@ -169,7 +169,7 @@ function init(){
 function buildWorld(){
  world=new THREE.Group();scene.add(world);
  const ground=environment==='desert'?0xc5a06a:environment==='forest'?0x397444:environment==='coast'?0x6d9d65:0x567b49;
- box(world,1000,.2,1200,mat(ground),0,-.22,0);
+ box(world,1000,.2,1200,mat(ground),0,-1.42,0);
  const roadMat=mat(0x292d32,.94),edgeMat=mat(0xe4dfcf,.8),lineMat=mat(0xf4f1dc,.8);
  // آسفالت به شکل یک نوار پیوسته ساخته می‌شود؛ دیگر بین قطعات جاده شکاف سبز ایجاد نمی‌شود.
  makeRoadStrip(world,-720,720,1.25,0,7.5,roadMat,.015);
@@ -181,16 +181,16 @@ function buildWorld(){
  for(const s of [-1,1])for(let z=-650;z<660;z+=28){
   const x=s*(17+Math.random()*12);
   if(environment==='city'){
-   const h=9+Math.random()*19;box(world,8,h,9,mat([0x9caab5,0xc0b5a5,0x788b9c,0x9a8b7b][Math.floor(Math.random()*4)]),x,h/2,z);
-   for(let yy=2;yy<h-1;yy+=3)for(let xx=-2;xx<=2;xx+=2)box(world,.8,.9,.07,mat(0x31536d),x+xx,yy,z-4.56);
+   const h=9+Math.random()*19;box(world,8,h,9,mat([0x9caab5,0xc0b5a5,0x788b9c,0x9a8b7b][Math.floor(Math.random()*4)]),x,-1.32+h/2,z);
+   for(let yy=2;yy<h-1;yy+=3)for(let xx=-2;xx<=2;xx+=2)box(world,.8,.9,.07,mat(0x31536d),x+xx,-1.32+yy,z-4.56);
   }else if(environment==='desert'){
-   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*3,0),mat(0x9a805d));rock.position.set(x,1,z);world.add(rock);
+   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*3,0),mat(0x9a805d));rock.position.set(x,-.32,z);world.add(rock);
   }else{
-   cylinder(world,.23,.32,2.8,mat(0x65452d),x,1.4,z,8);
-   const crown=new THREE.Mesh(new THREE.SphereGeometry(environment==='coast'?2.1:2.7,9,7),mat(environment==='coast'?0x2d713c:0x246638));crown.position.set(x,3.8,z);crown.castShadow=true;world.add(crown);
+   cylinder(world,.23,.32,2.8,mat(0x65452d),x,.08,z,8);
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(environment==='coast'?2.1:2.7,9,7),mat(environment==='coast'?0x2d713c:0x246638));crown.position.set(x,2.48,z);crown.castShadow=true;world.add(crown);
   }
  }
- if(environment==='coast')box(world,180,.12,1200,mat(0x238bb7),125,-.12,0);
+ if(environment==='coast')box(world,180,.12,1200,mat(0x238bb7),125,-1.25,0);
  addRoadSigns();buildTraffic();
 }
 function buildTraffic(){
