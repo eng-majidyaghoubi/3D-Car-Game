@@ -151,7 +151,7 @@ function makeRoadStrip(parent,zStart,zEnd,step,offset,halfWidth,material,lift=0)
   const inv=1/Math.sqrt(1+dx*dx),nx=inv,nz=-dx*inv;
   const cx=x+nx*offset,cz=z+nz*offset;
   positions.push(cx-nx*halfWidth,y,cz-nz*halfWidth,cx+nx*halfWidth,y,cz+nz*halfWidth);
-  if(row>0){const a=(row-1)*2,b=a+1,c=row*2,d=c+1;indices.push(a,b,c,b,d,c)}
+  if(row>0){const a=(row-1)*2,b=a+1,c=row*2,d=c+1;indices.push(a,c,b,b,c,d)}
   row++;
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
