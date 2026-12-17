@@ -1,5 +1,5 @@
 
-name: Build Android APK and AAB
+name: Build Android Release APK and AAB
 
 on:
   workflow_dispatch:
@@ -37,22 +37,58 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build APK and AAB
+      - name: Configure Release Signing
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$SIGNING_KEY"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+
+          printf '%s' "$SIGNING_KEY" | base64 --decode > android/app/release.keystore
+          test -s android/app/release.keystore
+
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Release APK and AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug bundleDebug
+          ./gradlew assembleRelease bundleRelease
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: 3D-Car-Game-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: 3D-Car-Game-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-      - name: Upload AAB
+      - name: Upload Release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: 3D-Car-Game-AAB
-          path: android/app/build/outputs/bundle/debug/app-debug.aab
+          name: 3D-Car-Game-Release-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
